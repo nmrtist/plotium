@@ -6,6 +6,7 @@ impl AgentConnections {
             .checkbox(&mut app.settings.agent.enabled, "Enable MCP")
             .changed()
         {
+            app.settings.agent_setup_pending = false;
             self.save(app);
         }
         ui.label("Starts with Plotium until you turn it off. Exiting Plotium stops access.");
@@ -37,6 +38,10 @@ impl AgentConnections {
         if !app.settings.agent.enabled {
             ui.label("Enable MCP before adding a client.");
         }
+        self.show_clients(ui, app);
+    }
+
+    pub(crate) fn show_clients(&mut self, ui: &mut egui::Ui, app: &mut PlotiumApp) {
         if !self.inspected {
             self.inspected = true;
             for (i, client) in [Client::Codex, Client::ClaudeCode].into_iter().enumerate() {

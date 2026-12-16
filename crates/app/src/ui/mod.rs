@@ -23,6 +23,7 @@ mod diagnostics;
 mod export_dialog;
 mod feedback_banner;
 mod figure_typography;
+pub(crate) mod onboarding;
 mod paused_results_notice;
 mod phase_context;
 pub(crate) mod plot_annotations;
@@ -143,7 +144,9 @@ pub fn render(
     // per frame, outside the undo stack, before anything paints.
     app.reconcile_page_fit();
 
-    handle_palette_shortcut(app, clipboard_table_paste, &ctx);
+    if !input_blocked {
+        handle_palette_shortcut(app, clipboard_table_paste, &ctx);
+    }
 
     // Every dialog is egui::Modal-based, so its modal layer already blocks
     // background input; the chrome must NOT be disabled here (`Ui::disable`

@@ -242,3 +242,22 @@ fn disabled_paused_result_reminders_round_trip() {
     assert!(!restored.general.paused_result_reminders);
     assert_eq!(restored.schema_version, SETTINGS_SCHEMA_VERSION);
 }
+
+#[test]
+fn only_new_or_interrupted_profiles_need_agent_setup() {
+    let path = temp_settings("agent-setup");
+    let mut settings = io::load_from_path(&path);
+    assert!(settings.agent_setup_pending);
+    assert!(!settings.agent.enabled);
+    io::save_to_path(&path, &settings).unwrap();
+    assert!(io::load_from_path(&path).agent_setup_pending);
+    settings.agent_setup_pending = false;
+    io::save_to_path(&path, &settings).unwrap();
+    assert!(!io::load_from_path(&path).agent_setup_pending);
+    std::fs::write(&path, r#"{"agent":{"enabled":true,"access":"read_only"}}"#).unwrap();
+    let existing = io::load_from_path(&path);
+    assert!(!existing.agent_setup_pending);
+    assert!(existing.agent.enabled);
+    assert_eq!(existing.agent.access, AgentAccess::ReadOnly);
+    std::fs::remove_file(path).unwrap();
+}

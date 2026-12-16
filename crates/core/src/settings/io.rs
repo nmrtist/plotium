@@ -22,10 +22,19 @@ pub fn save(settings: &Settings) -> io::Result<()> {
 }
 
 pub(crate) fn load_from_path(path: &Path) -> Settings {
-    if let Ok(data) = std::fs::read(path) {
-        return load_from_bytes(&data, Some(path));
+    match std::fs::read(path) {
+        Ok(data) => load_from_bytes(&data, Some(path)),
+        // Only a new profile needs setup. Window state can be saved before
+        // the user confirms, so persist this flag across interrupted launches.
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Settings {
+            agent_setup_pending: true,
+            ..Settings::default()
+        },
+        Err(error) => {
+            eprintln!("Could not read Plotium preferences: {error}");
+            Settings::default()
+        }
     }
-    Settings::default()
 }
 
 pub(crate) fn save_to_path(path: &Path, settings: &Settings) -> io::Result<()> {

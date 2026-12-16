@@ -126,6 +126,10 @@ impl OpenDocuments {
         *self.handler.ivars().context.borrow_mut() = Some(context.clone());
     }
 
+    pub(crate) fn has_pending(&self) -> bool {
+        !self.handler.ivars().pending.borrow().is_empty()
+    }
+
     pub(crate) fn poll(&self, app: &mut PlotiumApp, context: &egui::Context) {
         poll_pending(&mut self.handler.ivars().pending.borrow_mut(), app, context);
     }

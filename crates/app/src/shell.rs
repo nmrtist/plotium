@@ -158,12 +158,16 @@ impl eframe::App for Shell {
             }
             // Native menus and Dock events must also work with no visible window.
             if self.pending_recovery.is_none() {
+                if self.open_documents.has_pending() {
+                    self.onboarding = None;
+                }
                 self.open_documents.poll(&mut app, ctx);
                 self.native_menu.poll(
                     &mut app,
                     &mut self.clipboard_table_paste,
                     ctx,
                     &mut self.detached_preview,
+                    self.onboarding.is_some(),
                 );
             }
             // Fullscreen transitions can make the root temporarily non-visible:
@@ -227,6 +231,9 @@ impl eframe::App for Shell {
         {
             *PENDING_INSTALL.lock().unwrap() = Some(plan.clone());
         }
+        if ctx.input(|input| !input.raw.dropped_files.is_empty()) {
+            self.onboarding = None;
+        }
         ui::render(
             &mut app,
             &mut self.clipboard_table_paste,
@@ -234,9 +241,15 @@ impl eframe::App for Shell {
             &mut self.agent_connections,
             &mut self.last_window_title,
             ui,
-            recovery_blocked,
+            recovery_blocked || self.onboarding.is_some(),
             ribbon_chrome,
         );
+        if let Some(setup) = &mut self.onboarding
+            && setup.show(&ctx, &mut app, &mut self.agent_connections)
+        {
+            self.onboarding = None;
+            ctx.request_repaint();
+        }
         // Apply save completion after every edit-producing poll. This makes the
         // generation check below cover compute results that arrived this frame.
         poll_manual_project_save(&mut app, &mut self.manual_save_job, &ctx);

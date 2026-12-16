@@ -118,6 +118,7 @@ impl NativeMenu {
         clipboard: &mut ClipboardTablePaste,
         ctx: &egui::Context,
         preview: &mut crate::detached_preview::DetachedPreview,
+        onboarding: bool,
     ) {
         // AppKit fires menu key equivalents before egui ever sees the
         // keystroke, so mirror the focus gate every egui shortcut handler
@@ -132,6 +133,9 @@ impl NativeMenu {
             let Some(&id) = self.events.get(&stable_id) else {
                 continue;
             };
+            if onboarding && !matches!(id, CommandId::CloseWindow | CommandId::Quit) {
+                continue;
+            }
             let preview_focused = preview.is_focused(ctx);
             if preview_focused && id == CommandId::CloseWindow {
                 preview.close();
