@@ -5,6 +5,7 @@ mod afm_fit;
 mod afm_hertz;
 mod afm_hertz_batch;
 mod afm_hertz_preview;
+pub(super) mod afm_region;
 pub(super) use afm_hertz::sync_hertz_target;
 mod craft;
 mod cursors;

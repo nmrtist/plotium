@@ -285,17 +285,29 @@ plot with the fit, create a residual plot, or open a new sheet containing
 observed, predicted, and residual values. **Zoom to Fit Range** magnifies
 the fitted interval on the source plot.
 
-A PeakForce Capture file usually has an AllImages `.spm` export saved beside
-it. Plotium finds that companion, checks that its image grid matches the force
-grid, and imports the pair as one dataset; opening a folder also imports the
-pair once, not as two datasets. The default canvas places the channel map
-beside a force curve from the centre pixel of the grid. If no companion is
-found, or its grid does not match, the `.pfc` file still imports with its
-force curves alone.
+Open the `.pfc` file to look for a same-name or matching AllImages `.spm`
+in the same folder. Plotium checks the image grid against the force grid
+and compares scan size, position, and direction when available. Folder
+import loads a matched pair as one dataset. The default canvas places a
+channel map beside the centre pixel’s force curve. If pairing fails, the
+PFC data still opens and the import feedback shows the reason.
 
-PeakForce Capture curves are the per-pixel signals as acquired. Derived QNM
-maps such as modulus arrive as their own image channels; Plotium does not
-recompute them from the curves.
+### Modulus region statistics
+
+Select an AFM dataset with aligned **Height** and calibrated **DMTModulus**
+maps, then open **Analyze → AFM Force Fit → Modulus Region**. Click at least
+three vertices on Height and choose **Measure Region**. Plotium closes the
+polygon and measures the calibrated DMTModulus values at pixel centres
+inside it. Both maps show the same polygon. The table lists the valid
+pixel count, median, interquartile range (IQR), and mean in the channel’s
+unit. These statistics use the instrument’s imported DMTModulus map.
+
+Non-finite and non-positive modulus values are automatically excluded and
+marked in pink. Turn on **Exclude log-IQR outliers** to also exclude values
+outside the quartile fences (1.5 × IQR in log space). Excluded outliers
+appear in amber on both maps, and the table shows the before and after
+statistics. Plotium counts upper integer codes separately and applies the
+same statistical rule to their calibrated values.
 
 ### Spherical Hertz fit
 

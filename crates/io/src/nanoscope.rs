@@ -17,7 +17,7 @@ use std::sync::Arc;
 
 #[path = "nanoscope_companion.rs"]
 mod companion;
-use companion::{companion_candidates, geometries_match};
+pub use companion::registered_image_grids;
 #[path = "nanoscope_calibration.rs"]
 mod calibration;
 use calibration::{
@@ -90,56 +90,11 @@ pub fn load(path: &Path) -> Result<LoadResult, IoError> {
     let mut companion_paths = Vec::new();
 
     if format == DataFormat::Afm(AfmFormat::BrukerPeakForceCapture) {
-        let mut mismatch = None;
-        for companion in companion_candidates(path) {
-            let Ok(companion_bytes) = fs::read(&companion) else {
-                mismatch = Some(companion);
-                continue;
-            };
-            let Ok((sidecar, sidecar_warnings)) = parse(
-                &companion_bytes,
-                &companion,
-                DataFormat::Afm(AfmFormat::BrukerNanoScopeSpm),
-            ) else {
-                mismatch = Some(companion);
-                continue;
-            };
-            if geometries_match(&data, &sidecar) {
-                for candidate in sidecar.images {
-                    if !data
-                        .images
-                        .iter()
-                        .any(|existing| existing.name.eq_ignore_ascii_case(&candidate.name))
-                    {
-                        data.images.push(candidate);
-                    }
-                }
-                data.import_warnings.extend(sidecar.import_warnings);
-                warnings.extend(sidecar_warnings);
-                companion_paths.push(companion);
-                break;
-            }
-            mismatch = Some(companion);
-        }
-        if companion_paths.is_empty() {
-            let (code, message, warning_path) = mismatch.map_or_else(
-                || {
-                    (
-                        LoadWarningCode::MissingCompanion,
-                        "no matching *-AllImages.spm sidecar was found; force curves remain available",
-                        path.parent().map(Path::to_path_buf),
-                    )
-                },
-                |companion| {
-                    (
-                        LoadWarningCode::CompanionMismatch,
-                        "the AllImages sidecar geometry does not match the PeakForce Capture grid",
-                        Some(companion),
-                    )
-                },
-            );
-            warnings.push(warning(code, message, warning_path));
-        }
+        companion::attach(path, &bytes, &mut data, &mut warnings, &mut companion_paths);
+        data.import_warnings = warnings
+            .iter()
+            .map(|warning| warning.message.clone())
+            .collect();
     }
 
     Ok(LoadResult::new(
@@ -312,7 +267,7 @@ fn parse_image(
         scan_size_x: scan_x,
         scan_size_y: scan_y,
         lateral_unit,
-        scale: scale(section, globals, bytes_per_pixel)?,
+        scale: calibration::image_scale(section, globals, bytes_per_pixel)?,
         raw: Arc::from(raw),
         frame_direction: direction,
     })
@@ -640,8 +595,13 @@ fn channel_name(section: &Section) -> String {
     let value = section
         .value(&["Image Data", "Data type", "Image data"])
         .unwrap_or(&section.name);
+    let names = quoted(value);
+    let display = names.last().copied();
+    if let Some(name @ ("DMTModulus" | "LogDMTModulus")) = display {
+        return name.to_owned();
+    }
     bracketed(value)
-        .or_else(|| quoted(value).last().map(|value| value.to_owned()))
+        .or(display)
         .unwrap_or_else(|| value.trim())
         .to_owned()
 }

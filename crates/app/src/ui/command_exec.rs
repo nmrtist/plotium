@@ -326,6 +326,9 @@ fn execute_inner(
         CommandId::RunPeakFit => run_peak_fit(app, ctx),
         CommandId::CurveFit => open_curve_fit(app),
         CommandId::FitAfmForce(branch) => super::tools::open_afm_force_fit_task(app, branch),
+        CommandId::AfmModulusRegion
+        | CommandId::MeasureAfmModulusRegion
+        | CommandId::ClearAfmModulusRegion => super::tools::afm_region::run(app, id),
         CommandId::AfmFit(command) => super::tools::run_afm_fit_command(app, command),
         CommandId::RunCurveFit => run_curve_fit(app),
         CommandId::Statistics => open_statistics(app),
