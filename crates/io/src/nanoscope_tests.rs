@@ -360,3 +360,47 @@ fn unnumbered_ciao_sensitivity_key_drops_at_prefix() {
         Some("V 12.91464 nm/V")
     );
 }
+
+#[test]
+fn same_name_peakforce_companion_requires_matching_scan_geometry() {
+    let dir = tempfile::tempdir().unwrap();
+    let pfc = dir.path().join("capture.pfc");
+    let spm = dir.path().join("capture.spm");
+    let mut header = b"\\*File list\n\\*Ciao scan list\n\\Samps/line: 2\n\\Lines: 2\n\\Scan size: 4 6 nm\n\\*Ciao force image list\n\\Data offset: 512\n\\Data length: 32\n\\Bytes/pixel: 2\n\\Samps/line: 2\n\\Number of lines: 2\n\\Samples/force curve: 4\n\\@4:Z scale: 1 nm/LSB\n\\*File list end\n".to_vec();
+    header.resize(544, 0);
+    fs::write(&pfc, header).unwrap();
+    fs::write(&spm, synthetic(2)).unwrap();
+    let pair = load(&pfc).unwrap();
+    assert_eq!(pair.provenance.companion_paths, vec![spm.clone()]);
+    let Acquisition::Afm(data) = pair.acquisition else {
+        panic!("expected AFM")
+    };
+    assert_eq!(data.images.len(), 1);
+    let different_extent = String::from_utf8_lossy(&synthetic(2)).replace("4 6 nm", "4 8 nm");
+    fs::write(&spm, different_extent.as_bytes()).unwrap();
+    let capture = load(&pfc).unwrap();
+    assert!(capture.provenance.companion_paths.is_empty());
+    assert!(
+        capture
+            .warnings
+            .iter()
+            .any(|warning| warning.code == LoadWarningCode::CompanionMismatch)
+    );
+    let Acquisition::Afm(data) = capture.acquisition else {
+        panic!("expected AFM")
+    };
+    assert!(data.forces.is_some());
+    assert!(data.images.is_empty());
+}
+
+#[test]
+fn dmt_image_resolves_pressure_sensitivity_and_offset() {
+    let sections = parse_header(
+        b"\\*Ciao scan list\n\\@Sens. StiffnessSens: V 2.5 MPa/Arb\n\\*Ciao image list\n\\Data offset: 512\n\\@2:Image Data: S [Stiffness] \"DMTModulus\"\n\\@2:Z scale: V [Sens. StiffnessSens] (0.125 Arb/LSB) 1 Arb\n\\@2:Z offset: V [Sens. StiffnessSens] (0.125 Arb/LSB) 2 Arb\n",
+    );
+    let section = sections.last().unwrap();
+    assert_eq!(channel_name(section), "DMTModulus");
+    let scale = calibration::image_scale(section, &global_values(&sections), 4).unwrap();
+    assert_eq!(scale.unit, "MPa");
+    assert_eq!(scale.apply(8), 7.5);
+}

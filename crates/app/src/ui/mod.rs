@@ -223,6 +223,7 @@ pub fn render(
     // datasets must not leave a live click trap on the plot.
     app.sync_reference_pick();
     dataset_editor::window(app, ui.ctx());
+    tools::afm_region::render(app, ui.ctx());
     data_sheet_dock(app, ui, dark);
     canvas::clear_navigation_rect(&ctx);
     egui::CentralPanel::default()

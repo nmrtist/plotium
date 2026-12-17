@@ -109,3 +109,53 @@ pub(super) fn sample_poisson_ratio(
         .or_else(|| super::global_number(globals, &keys))
         .filter(|ratio| *ratio > -1.0 && *ratio <= 0.5)
 }
+
+/// NanoScope's linear DMT channel can store arbitrary units with a separate
+/// pressure-per-Arb sensitivity. Its physical Z offset is stored in Arb too.
+pub(super) fn image_scale(
+    section: &super::Section,
+    globals: &std::collections::HashMap<String, String>,
+    word: usize,
+) -> Result<crate::AfmScale, crate::IoError> {
+    use super::{bracketed, channel_name, global_value, invalid, scale};
+    let mut result = scale(section, globals, word)?;
+    if !channel_name(section).eq_ignore_ascii_case("DMTModulus")
+        || !result.unit.eq_ignore_ascii_case("arb/lsb")
+    {
+        return Ok(result);
+    }
+    let reference = section.value(&["Z scale", "Scale"]).and_then(bracketed);
+    let Some(calibration) = reference.and_then(|reference| global_value(globals, &[reference]))
+    else {
+        return Ok(result);
+    };
+    let Some(gain) = first_number(calibration) else {
+        return Ok(result);
+    };
+    let Some((pressure, denominator)) = calibration
+        .split_whitespace()
+        .find_map(|token| token.split_once('/'))
+    else {
+        return Ok(result);
+    };
+    if !denominator.eq_ignore_ascii_case("arb") || !matches!(pressure, "Pa" | "kPa" | "MPa" | "GPa")
+    {
+        return Ok(result);
+    }
+    let offset = match section.value(&["Z offset"]) {
+        Some(offset) => {
+            display_quantity(offset)
+                .filter(|(_, unit)| unit.eq_ignore_ascii_case("arb"))
+                .ok_or_else(|| invalid("DMTModulus Z offset is not a quantity in Arb"))?
+                .0
+        }
+        None => 0.0,
+    };
+    result.multiplier *= gain;
+    result.offset = offset * gain;
+    result.unit = pressure.to_owned();
+    if !result.multiplier.is_finite() || result.multiplier <= 0.0 || !result.offset.is_finite() {
+        return Err(invalid("DMTModulus calibration is invalid"));
+    }
+    Ok(result)
+}

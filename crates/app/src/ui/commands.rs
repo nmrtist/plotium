@@ -445,6 +445,9 @@ pub fn describe(app: &PlotiumApp, id: CommandId) -> CommandDescriptor {
             )
         }),
         CommandId::CurveFit => requires(is_table(), "Select a data table before fitting curves."),
+        CommandId::AfmModulusRegion | CommandId::MeasureAfmModulusRegion | CommandId::ClearAfmModulusRegion => {
+            super::tools::afm_region::gate(app, id)
+        }
         CommandId::AfmFit(command) => super::tools::afm_fit_gate(app, command),
         CommandId::FitAfmForce(branch) => requires(
             afm().is_some(),

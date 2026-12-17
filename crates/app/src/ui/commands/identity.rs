@@ -289,6 +289,9 @@ pub(super) fn command_identity(
             Some(app.session.tool == Tool::LineFit),
         ),
         CommandId::RunPeakFit => plain("Run Peak Fit", Some(icon::PLAY)),
+        CommandId::AfmModulusRegion => plain("Modulus Region", Some(icon::SELECTION)),
+        CommandId::MeasureAfmModulusRegion => plain("Measure Region", Some(icon::PLAY)),
+        CommandId::ClearAfmModulusRegion => plain("Clear Region", Some(icon::X)),
         CommandId::CurveFit => plain("Fit Curves", Some(icon::FUNCTION)),
         CommandId::FitAfmForce(branch) => plain(
             match branch {
@@ -618,6 +621,9 @@ fn simple_stable_id(id: CommandId) -> &'static str {
         CommandId::LineFit => "analysis.line_fit",
         CommandId::RunPeakFit => "analysis.run_peak_fit",
         CommandId::CurveFit => "analysis.curve_fit",
+        CommandId::AfmModulusRegion => "analysis.afm_modulus_region",
+        CommandId::MeasureAfmModulusRegion => "analysis.afm_measure_modulus_region",
+        CommandId::ClearAfmModulusRegion => "analysis.afm_clear_modulus_region",
         CommandId::FitAfmForce(AfmForceBranch::Approach) => "analysis.afm_fit_approach",
         CommandId::FitAfmForce(AfmForceBranch::Retract) => "analysis.afm_fit_retract",
         CommandId::RunCurveFit => "analysis.run_curve_fit",
