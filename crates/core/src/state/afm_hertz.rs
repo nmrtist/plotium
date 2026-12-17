@@ -148,32 +148,7 @@ impl PlotiumApp {
             .dataset_by_id(target.source)
             .and_then(Dataset::as_afm)
             .ok_or("The AFM source is unavailable.")?;
-        // The NanoScope loader uses this extension to identify PeakForce Capture.
-        // Its first displayed half-cycle is not a verified loading branch.
-        if std::path::Path::new(&afm.data.source)
-            .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case("pfc"))
-        {
-            return Err(
-                "Use a calibrated non-PeakForce approach curve. Hertz fitting does not support PeakForce Capture.",
-            );
-        }
-        let forces = afm.data.forces.as_ref().ok_or("No AFM force curve.")?;
-        let context = afm.force_curve_context().ok_or("No AFM force curve.")?;
-        if !forces.z_positions.as_ref().is_some_and(|axis| {
-            forces.approach_samples >= 6 && axis.len() >= forces.approach_samples
-        }) {
-            return Err("Hertz fitting needs an approach curve with relative Z in nm.");
-        }
-        let spring = context
-            .spring_constant_n_per_m
-            .ok_or("Hertz fitting needs a valid file spring constant.")?;
-        if !matches!(
-            context.deflection_source,
-            AfmDeflectionSource::StoredLength | AfmDeflectionSource::VoltageSensitivity
-        ) {
-            return Err("Hertz fitting needs calibrated deflection.");
-        }
+        let spring = hertz_calibration(afm)?;
         Ok((afm, spring))
     }
 
@@ -183,20 +158,7 @@ impl PlotiumApp {
 
     pub fn afm_hertz_points(&self, target: AfmFitTarget) -> Result<Vec<[f64; 2]>, &'static str> {
         let (afm, _) = self.afm_hertz_source(target)?;
-        afm.field_catalog
-            .id_for_key("afm.force_curve")
-            .and_then(|field| afm.force_figure(field))
-            .and_then(|figure| {
-                figure
-                    .series
-                    .into_iter()
-                    .find(|series| series.name == AfmForceBranch::Approach.name())
-            })
-            .map(|series| series.points)
-            .filter(|points| {
-                points.len() == afm.force_branch_sample_count(AfmForceBranch::Approach)
-            })
-            .ok_or("The selected AFM approach curve is incomplete.")
+        hertz_points(afm)
     }
 
     pub fn run_afm_hertz(&mut self) -> Result<(), String> {
@@ -420,4 +382,51 @@ fn hertz_table(run: &AfmHertzRun) -> Result<TableDataset, String> {
         },
     )
     .map_err(|error| format!("Could not create a Hertz fit table: {error}"))
+}
+
+pub(super) fn hertz_calibration(afm: &AfmDataset) -> Result<f64, &'static str> {
+    // The NanoScope loader uses this extension to identify PeakForce Capture.
+    // Its first displayed half-cycle is not a verified loading branch.
+    if std::path::Path::new(&afm.data.source)
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("pfc"))
+    {
+        return Err(
+            "Use a calibrated non-PeakForce approach curve. Hertz fitting does not support PeakForce Capture.",
+        );
+    }
+    let forces = afm.data.forces.as_ref().ok_or("No AFM force curve.")?;
+    let context = afm.force_curve_context().ok_or("No AFM force curve.")?;
+    if !forces
+        .z_positions
+        .as_ref()
+        .is_some_and(|axis| forces.approach_samples >= 6 && axis.len() >= forces.approach_samples)
+    {
+        return Err("Hertz fitting needs an approach curve with relative Z in nm.");
+    }
+    let spring = context
+        .spring_constant_n_per_m
+        .ok_or("Hertz fitting needs a valid file spring constant.")?;
+    if !matches!(
+        context.deflection_source,
+        AfmDeflectionSource::StoredLength | AfmDeflectionSource::VoltageSensitivity
+    ) {
+        return Err("Hertz fitting needs calibrated deflection.");
+    }
+    Ok(spring)
+}
+
+pub(super) fn hertz_points(afm: &AfmDataset) -> Result<Vec<[f64; 2]>, &'static str> {
+    afm.field_catalog
+        .id_for_key("afm.force_curve")
+        .and_then(|field| afm.force_figure(field))
+        .and_then(|figure| {
+            figure
+                .series
+                .into_iter()
+                .find(|series| series.name == AfmForceBranch::Approach.name())
+        })
+        .map(|series| series.points)
+        .filter(|points| points.len() == afm.force_branch_sample_count(AfmForceBranch::Approach))
+        .ok_or("The selected AFM approach curve is incomplete.")
 }

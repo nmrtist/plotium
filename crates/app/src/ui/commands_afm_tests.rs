@@ -49,6 +49,7 @@ fn hertz_fit_follows_selected_force_curves_and_keeps_its_source_on_result_sheets
         deflection_sensitivity_m_per_v: None,
         spring_constant_n_per_m: Some(1.0),
         tip_radius_nm: Some(1000.0),
+        sample_poisson_ratio: None,
     };
     let mut app = insert_afm(Some(forces.clone()));
     append_afm(
@@ -202,6 +203,7 @@ fn manual_hertz_calculates_and_only_exports_current_inputs() {
         deflection_sensitivity_m_per_v: None,
         spring_constant_n_per_m: Some(1.0),
         tip_radius_nm: None,
+        sample_poisson_ratio: None,
     }));
     let ctx = crate::typography::test_context();
     let open = CommandId::AfmFit(AfmFitCommand::OpenHertz);
@@ -295,6 +297,7 @@ fn hertz_suggestion_requires_explicit_acceptance_and_calculation() {
         deflection_sensitivity_m_per_v: None,
         spring_constant_n_per_m: Some(1.0),
         tip_radius_nm: Some(1000.0),
+        sample_poisson_ratio: None,
     }));
     let ctx = crate::typography::test_context();
     let open = CommandId::AfmFit(AfmFitCommand::OpenHertz);
@@ -402,6 +405,7 @@ fn afm_fit_command_uses_the_selected_branch_and_range() {
         deflection_sensitivity_m_per_v: None,
         spring_constant_n_per_m: Some(1.0),
         tip_radius_nm: None,
+        sample_poisson_ratio: None,
     }));
     let source = app.doc.datasets[0].resource_id();
     let canvas = &app.doc.canvases[0];

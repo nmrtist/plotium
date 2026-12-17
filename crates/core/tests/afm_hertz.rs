@@ -29,6 +29,7 @@ fn approach(spring: Option<f64>, with_z: bool) -> PlotiumApp {
         deflection_sensitivity_m_per_v: None,
         spring_constant_n_per_m: spring,
         tip_radius_nm: None,
+        sample_poisson_ratio: None,
     };
     let data = AfmDataset::load(AfmData {
         images: vec![],

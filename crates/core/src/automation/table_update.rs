@@ -172,6 +172,12 @@ impl TableUpdateSnapshot {
             .ok_or_else(|| invalid(tool, "Dataset is not a native typed table."))?;
         let (revision, work, memory) = match tool {
             TABLE_PATCH => {
+                if table.is_afm_hertz_batch() {
+                    return Err(invalid(
+                        tool,
+                        "Recalculate batch Hertz fits in the review window.",
+                    ));
+                }
                 if table.provenance.is_some() {
                     return Err(invalid(
                         tool,

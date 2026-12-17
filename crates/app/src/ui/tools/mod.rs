@@ -3,6 +3,8 @@
 
 mod afm_fit;
 mod afm_hertz;
+mod afm_hertz_batch;
+mod afm_hertz_preview;
 pub(super) use afm_hertz::sync_hertz_target;
 mod craft;
 mod cursors;
@@ -83,6 +85,7 @@ pub(crate) fn render_region_task(app: &mut PlotiumApp, ui: &mut Ui) {
 }
 
 pub(crate) fn render_curve_fit_task(app: &mut PlotiumApp, ui: &mut Ui) {
+    afm_hertz_batch::render(app, ui.ctx());
     sync_hertz_target(app);
     if afm_fit::target(app).is_some() {
         afm_fit::render_task(app, ui);

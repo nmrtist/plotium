@@ -498,6 +498,8 @@ pub struct AfmForceSet {
     pub spring_constant_n_per_m: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tip_radius_nm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sample_poisson_ratio: Option<f64>,
 }
 
 impl AfmForceSet {

@@ -1,5 +1,6 @@
 //! Nonadhesive spherical Hertz fits for calibrated AFM approach curves.
 
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -13,27 +14,27 @@ pub struct HertzInput {
     pub fit_z_nm: [f64; 2],
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum HertzMethod {
     ManualContact(f64),
     Linearized,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum HertzWindow {
     RelativeZ([f64; 2]),
     ForceNn([f64; 2]),
     ForcePercent([f64; 2]),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum HertzReference {
     Zero,
     Automatic,
     Manual(f64),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct HertzOptions {
     pub spring_constant_n_per_m: f64,
     pub radius_nm: f64,
@@ -52,7 +53,7 @@ pub struct HertzSelection {
     pub force_bounds_nn: Option<[f64; 2]>,
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct HertzResult {
     pub reduced_modulus_mpa: f64,
     pub options: HertzOptions,
@@ -73,7 +74,7 @@ pub struct HertzResult {
     pub contact_sensitivity: Option<HertzContactSensitivity>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct HertzRow {
     pub z_nm: f64,
     pub indentation_nm: f64,
@@ -88,7 +89,7 @@ impl HertzRow {
 }
 
 /// A contact-location perturbation, not a confidence interval.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct HertzContactSensitivity {
     pub shift_nm: f64,
     pub lower_contact_modulus_mpa: Option<f64>,
@@ -622,3 +623,56 @@ fn positive_finite(value: f64) -> bool {
 #[cfg(test)]
 #[path = "afm_hertz_tests.rs"]
 mod tests;
+
+/// Detect fits that change by more than 20% when one window boundary moves.
+pub fn hertz_window_sensitive(points: &[[f64; 2]], fit: &HertzResult) -> bool {
+    let (bounds, limits, step, window): (_, _, _, fn([f64; 2]) -> HertzWindow) = match fit
+        .options
+        .window
+    {
+        HertzWindow::ForcePercent(bounds) => (bounds, [0.0, 100.0], 1.0, HertzWindow::ForcePercent),
+        HertzWindow::RelativeZ(bounds) => {
+            let [lo, hi] = points
+                .iter()
+                .map(|point| point[0])
+                .fold([f64::INFINITY, f64::NEG_INFINITY], |[lo, hi], z| {
+                    [lo.min(z), hi.max(z)]
+                });
+            (
+                bounds,
+                [lo, hi.min(fit.options.baseline_z_nm[0])],
+                (hi - lo) / (points.len() - 1) as f64,
+                HertzWindow::RelativeZ,
+            )
+        }
+        HertzWindow::ForceNn(_) => return false,
+    };
+    let [low, high] = bounds;
+    let step = ((high - low) / 4.0).min(step);
+    [
+        [(low - step).max(limits[0]), high],
+        [low, (high + step).min(limits[1])],
+        [low + step, high],
+        [low, high - step],
+    ]
+    .into_iter()
+    .filter(|&shifted| shifted != bounds)
+    .any(|shifted| {
+        fit_hertz_with_options(
+            points,
+            HertzOptions {
+                window: window(shifted),
+                ..fit.options
+            },
+        )
+        .map_or(true, |other| {
+            (other.reduced_modulus_mpa / fit.reduced_modulus_mpa - 1.0).abs() > 0.2
+        })
+    })
+}
+
+/// Convert reduced modulus under the rigid spherical tip approximation.
+pub fn rigid_tip_young_modulus(reduced_modulus_mpa: f64, poisson: f64) -> Option<f64> {
+    (positive_finite(reduced_modulus_mpa) && poisson > -1.0 && poisson <= 0.5)
+        .then_some(reduced_modulus_mpa * (1.0 - poisson * poisson))
+}

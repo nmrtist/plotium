@@ -276,6 +276,24 @@ Hertz 拟合不适用于 PeakForce Capture（`.pfc`），因为其加载分支�
 薄、压入深度相对于探针半径较大，或样品响应依赖加载速率，即使残差很小，结果也
 可能不适用。参见 [Dimitriadis 等人关于有限厚度及接触点敏感性的研究](https://doi.org/10.1016/S0006-3495%2802%2975620-8)。
 
+### 批量拟合杨氏模量
+
+在数据浏览器中多选单点 NanoScope `.spm` 力曲线，再打开 **Analyze →
+AFM Force Fit → Batch Hertz Fit**。选择一条代表曲线，在非接触段设置基线
+区间，输入力百分比窗口，然后点击 **Preview Fit**。Plotium 对加载分支使用
+线性化球形 Hertz 拟合，并求出外推零点。力百分比从所选参考力算到基线校正
+后的加载峰值。探针半径和泊松比留空时使用各文件内的值。Plotium 会报告
+约化模量，并在有样品泊松比时用刚性探针近似换算杨氏模量。
+
+点击 **Calculate Batch** 将这套起始设置应用于所选曲线。每行显示候选结果、
+需复核结果或拟合失败原因。点选结果行即可查看原始力曲线，蓝色粗线标出
+实际参与拟合的采样段，断开处是未参与的采样点。调整该条曲线的基线、力
+窗口或参考力后，点击 **Recalculate Selected Fit** 仅重算这一行。切换到
+**Fit relative Z (nm)** 可直接在曲线上拖选拟合区间。
+通过 **Export Results CSV** 导出汇总表，通过 **Export Fitted Curves as
+SVG** 导出标粗的曲线图。重开项目后，选择结果表并从命令面板运行
+**Review Batch Hertz Fits** 即可继续复核。
+
 ## 电生理（ABF2）
 
 Plotium 读取 int16 或 float32 采样的 ABF 2.x 文件，支持多通道、多 sweep 以及

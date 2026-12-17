@@ -364,6 +364,29 @@ to tip radius, or rate-dependent behavior can make the result unsuitable even
 when the residuals are small. See [Dimitriadis et al. on finite thickness and
 contact-point sensitivity](https://doi.org/10.1016/S0006-3495%2802%2975620-8).
 
+### Batch Young’s modulus fitting
+
+In the Data browser, multi-select single-point NanoScope `.spm` force curves
+and open **Analyze → AFM Force Fit → Batch Hertz Fit**. Choose a representative
+curve, enter a baseline interval on its noncontact side and a force percentage
+window, and select **Preview Fit**. Plotium uses the Approach branch and
+linearized spherical Hertz with a fitted extrapolated zero. The force scale
+runs from the selected reference to the baseline-corrected approach peak.
+Leave the probe radius and Poisson ratio blank to use each file’s values.
+Plotium reports the reduced modulus and uses the rigid-tip approximation to
+report Young’s modulus when the sample Poisson ratio is available.
+
+Select **Calculate Batch** to apply the starting settings to the selected
+curves. Each row shows a candidate, a result to review, or an explanation of
+why the fit failed. Select a row to see the original force trace and the
+actual sample segments in bold blue. Gaps indicate unused samples. Adjust the
+baseline, force window, or reference and choose **Recalculate Selected Fit**
+to update that row. Switch to **Fit relative Z (nm)** to select a fit interval
+by dragging on the trace. Use **Export Results CSV** for the summary and **Export
+Fitted Curves as SVG** for the marked plots. To return to the review after
+reopening a project, select the result sheet and choose **Review Batch Hertz
+Fits** from the command palette.
+
 ## Electrophysiology (ABF2)
 
 Plotium reads ABF 2.x files with int16 or float32 samples, multiple channels

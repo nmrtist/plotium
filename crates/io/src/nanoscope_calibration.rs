@@ -98,3 +98,14 @@ pub(super) fn parenthesized(value: &str) -> Option<&str> {
     let end = value[start..].find(')')? + start;
     Some(&value[start..end])
 }
+
+pub(super) fn sample_poisson_ratio(
+    section: &super::Section,
+    globals: &std::collections::HashMap<String, String>,
+) -> Option<f64> {
+    let keys = ["Sample Poisson's Ratio"];
+    section
+        .number(&keys)
+        .or_else(|| super::global_number(globals, &keys))
+        .filter(|ratio| *ratio > -1.0 && *ratio <= 0.5)
+}
