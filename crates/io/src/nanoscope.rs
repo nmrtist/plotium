@@ -424,6 +424,7 @@ fn parse_force(
         deflection_sensitivity_m_per_v,
         spring_constant_n_per_m,
         tip_radius_nm,
+        sample_poisson_ratio: calibration::sample_poisson_ratio(section, globals),
     })
 }
 

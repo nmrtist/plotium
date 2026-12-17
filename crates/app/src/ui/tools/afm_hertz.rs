@@ -8,8 +8,7 @@ use plotium_core::state::{
     AfmFitTarget, AfmForceBranch, AfmHertzDraft, AxisRange, DatasetId, PlotiumApp, TaskDockTab,
 };
 
-#[path = "afm_hertz_preview.rs"]
-mod preview;
+use super::afm_hertz_preview as preview;
 
 fn active_afm_source(app: &PlotiumApp) -> Option<DatasetId> {
     let source = app

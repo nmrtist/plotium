@@ -355,6 +355,7 @@ fn sheet_header(
     };
     header.state = Some(
         match freshness.status {
+            _ if table.is_afm_hertz_batch() => "Read-only · review batch to recalculate",
             _ if table.provenance.is_some() => "Read-only · synchronized",
             TableFreshnessState::Stale => "Editable · needs refresh",
             TableFreshnessState::Unavailable => "Editable · source unavailable",

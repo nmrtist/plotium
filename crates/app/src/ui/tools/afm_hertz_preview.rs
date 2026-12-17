@@ -97,6 +97,7 @@ pub(super) fn approach(
         }
     });
     let trace = Trace {
+        width: 1.3,
         color: ui.visuals().text_color(),
         points: display_points,
     };
@@ -169,10 +170,12 @@ pub(super) fn result(ui: &mut Ui, result: &HertzResult) {
         ["Indentation (nm)", "Corrected force (nN)"],
         &[
             Trace {
+                width: 1.3,
                 color: observed_color,
                 points: &observed,
             },
             Trace {
+                width: 1.3,
                 color: colors.fit,
                 points: &predicted,
             },
@@ -183,6 +186,7 @@ pub(super) fn result(ui: &mut Ui, result: &HertzResult) {
         ui,
         ["Indentation (nm)", "Residual (nN)"],
         &[Trace {
+            width: 1.3,
             color: colors.contact,
             points: &residual,
         }],
@@ -199,6 +203,7 @@ fn key(ui: &mut Ui, label: &str, color: Color32) {
 
 #[derive(Clone, Copy)]
 struct Trace<'a> {
+    width: f32,
     color: Color32,
     points: &'a [[f64; 2]],
 }
@@ -212,6 +217,7 @@ struct Marks<'a> {
     selected: Option<(&'a [[f64; 2]], Color32)>,
     zero_line: bool,
     pick: bool,
+    drag: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -283,7 +289,9 @@ fn plot(
     let size = egui::vec2(ui.available_width().max(70.0), 112.0);
     let response = ui.allocate_response(
         size,
-        if marks.pick {
+        if marks.drag {
+            Sense::drag()
+        } else if marks.pick {
             Sense::click()
         } else {
             Sense::hover()
@@ -329,10 +337,12 @@ fn plot(
     for trace in traces {
         // Break the line across invalid points instead of hiding gaps.
         for segment in trace.points.split(|point| !finite(point)) {
-            if segment.len() >= 2 {
+            if segment.len() == 1 {
+                chart.circle_filled(scale.point(segment[0]), trace.width / 2.0, trace.color);
+            } else if segment.len() >= 2 {
                 chart.add(egui::Shape::line(
                     segment.iter().map(|&point| scale.point(point)).collect(),
-                    Stroke::new(1.3_f32, trace.color),
+                    Stroke::new(trace.width, trace.color),
                 ));
             }
         }
@@ -445,4 +455,50 @@ pub(super) fn value(value: f64) -> String {
     } else {
         format!("{value:.3}")
     }
+}
+
+pub(super) fn batch(
+    ui: &mut Ui,
+    figure: &plotium_figure::Figure,
+    baseline: Option<[f64; 2]>,
+    zero: Option<f64>,
+) -> Option<[f64; 2]> {
+    let colors = Colors::from_ui(ui);
+    let traces: Vec<_> = figure
+        .series
+        .iter()
+        .map(|series| Trace {
+            width: series.width,
+            color: Color32::from_rgb(series.color.r, series.color.g, series.color.b),
+            points: &series.points,
+        })
+        .collect();
+    let (response, scale) = plot(
+        ui,
+        ["Relative Z (nm)", "Measured force (nN)"],
+        &traces,
+        Marks {
+            bands: [baseline.map(|bounds| (bounds, colors.baseline)), None],
+            vertical: zero.map(|z| (z, colors.contact)),
+            drag: true,
+            ..Default::default()
+        },
+    )?;
+    let id = response.id.with("afm_batch_range_start");
+    if response.drag_started()
+        && let Some(start) = ui.input(|input| input.pointer.press_origin())
+        && scale.rect.contains(start)
+    {
+        ui.data_mut(|data| data.insert_temp(id, scale.data_x(start.x)));
+    }
+    if response.drag_stopped() {
+        let start = ui.data_mut(|data| data.remove_temp::<f64>(id))?;
+        let end = response.interact_pointer_pos()?;
+        let end = scale
+            .data_x(end.x.clamp(scale.rect.left(), scale.rect.right()))
+            .clamp(scale.x[0], scale.x[1]);
+        let bounds = [start.min(end), start.max(end)];
+        return (bounds[0] < bounds[1]).then_some(bounds);
+    }
+    None
 }

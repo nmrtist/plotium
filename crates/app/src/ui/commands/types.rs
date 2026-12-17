@@ -14,6 +14,13 @@ pub enum AfmFitCommand {
     ApplyHertzSuggestion,
     RunHertz,
     HertzDataSheet,
+    OpenHertzBatch,
+    ReviewHertzBatch,
+    PreviewHertzBatch,
+    RunHertzBatch,
+    RefitHertzBatch,
+    ExportHertzBatchCsv,
+    ExportHertzBatchSvg,
 }
 
 impl AfmFitCommand {
@@ -63,6 +70,39 @@ impl AfmFitCommand {
                 icon::CHECK,
             ),
             Self::RunHertz => ("Calculate Hertz Fit", "analysis.afm_hertz_run", icon::PLAY),
+            Self::OpenHertzBatch => (
+                "Batch Hertz Fit",
+                "analysis.afm_hertz_batch",
+                icon::CHART_LINE_UP,
+            ),
+            Self::ReviewHertzBatch => (
+                "Review Batch Hertz Fits",
+                "analysis.afm_hertz_batch_review",
+                icon::EYE,
+            ),
+            Self::PreviewHertzBatch => {
+                ("Preview Fit", "analysis.afm_hertz_batch_preview", icon::EYE)
+            }
+            Self::RunHertzBatch => (
+                "Calculate Batch",
+                "analysis.afm_hertz_batch_run",
+                icon::PLAY,
+            ),
+            Self::RefitHertzBatch => (
+                "Recalculate Selected Fit",
+                "analysis.afm_hertz_batch_refit",
+                icon::PLAY,
+            ),
+            Self::ExportHertzBatchCsv => (
+                "Export Results CSV",
+                "analysis.afm_hertz_batch_csv",
+                icon::TABLE,
+            ),
+            Self::ExportHertzBatchSvg => (
+                "Export Fitted Curves as SVG",
+                "analysis.afm_hertz_batch_svg",
+                icon::CHART_LINE,
+            ),
             Self::HertzDataSheet => (
                 "Create Hertz Data Sheet",
                 "analysis.afm_hertz_sheet",

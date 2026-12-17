@@ -56,6 +56,15 @@ pub(super) fn switch_to_table(app: &mut PlotiumApp, di: usize) {
 
 pub(in crate::ui) fn afm_fit_gate(app: &PlotiumApp, command: Fit) -> Result<(), &'static str> {
     match command {
+        Fit::OpenHertzBatch
+        | Fit::ReviewHertzBatch
+        | Fit::PreviewHertzBatch
+        | Fit::RunHertzBatch
+        | Fit::RefitHertzBatch
+        | Fit::ExportHertzBatchCsv
+        | Fit::ExportHertzBatchSvg => {
+            return super::afm_hertz_batch::gate(app, command);
+        }
         Fit::OpenHertz
         | Fit::SuggestHertz
         | Fit::ApplyHertzSuggestion
@@ -96,6 +105,16 @@ pub(in crate::ui) fn afm_fit_gate(app: &PlotiumApp, command: Fit) -> Result<(), 
 
 pub(in crate::ui) fn run_command(app: &mut PlotiumApp, command: Fit) {
     match command {
+        Fit::OpenHertzBatch
+        | Fit::ReviewHertzBatch
+        | Fit::PreviewHertzBatch
+        | Fit::RunHertzBatch
+        | Fit::RefitHertzBatch
+        | Fit::ExportHertzBatchCsv
+        | Fit::ExportHertzBatchSvg => {
+            super::afm_hertz_batch::run(app, command);
+            return;
+        }
         Fit::OpenHertz
         | Fit::SuggestHertz
         | Fit::ApplyHertzSuggestion
@@ -143,6 +162,13 @@ pub(in crate::ui) fn run_command(app: &mut PlotiumApp, command: Fit) {
         | Fit::ApplyHertzSuggestion
         | Fit::RunHertz
         | Fit::HertzDataSheet
+        | Fit::OpenHertzBatch
+        | Fit::ReviewHertzBatch
+        | Fit::PreviewHertzBatch
+        | Fit::RunHertzBatch
+        | Fit::RefitHertzBatch
+        | Fit::ExportHertzBatchCsv
+        | Fit::ExportHertzBatchSvg
         | Fit::ShowSource => return,
     };
     if let Some(task) = &mut app.session.ui.afm_fit_task {

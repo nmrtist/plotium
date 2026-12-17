@@ -22,7 +22,7 @@ pub(super) fn typed_table_sheet(ui: &mut Ui, table: &TableDataset, context: Tabl
     let apply = super::draft::controls(ui, draft, Some(table));
     let typed = &table.typed_state;
     let snapshot = &typed.envelope.revision.snapshot;
-    let editable = table.provenance.is_none();
+    let editable = table.provenance.is_none() && !table.is_afm_hertz_batch();
     if editable {
         toolbar(
             ui,

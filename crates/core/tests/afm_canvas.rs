@@ -47,6 +47,7 @@ fn afm_dataset(with_image: bool) -> Dataset {
             deflection_sensitivity_m_per_v: Some(1.0e-9),
             spring_constant_n_per_m: Some(0.1),
             tip_radius_nm: None,
+            sample_poisson_ratio: None,
         }),
         source: "synthetic.spm".to_owned(),
         import_warnings: Vec::new(),

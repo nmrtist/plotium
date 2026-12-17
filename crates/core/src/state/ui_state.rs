@@ -247,6 +247,7 @@ pub struct UiState {
     /// Data table whose Curve Fit workflow is shown in the canvas task card.
     pub curve_fit_task_dataset: Option<usize>,
     pub afm_fit_task: Option<super::AfmFitDraft>,
+    pub afm_batch_task: Option<super::AfmBatchDraft>,
     pub afm_hertz_task: Option<super::AfmHertzDraft>,
     /// Whether the Curve Fit task card is reduced to its one-line summary.
     pub curve_fit_task_collapsed: bool,
@@ -473,6 +474,7 @@ impl Default for UiState {
             region_task_collapsed: false,
             curve_fit_task_dataset: None,
             afm_fit_task: None,
+            afm_batch_task: None,
             afm_hertz_task: None,
             curve_fit_task_collapsed: false,
             stat_task_dataset: None,

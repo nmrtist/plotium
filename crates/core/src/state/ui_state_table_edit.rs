@@ -23,7 +23,7 @@ impl TableCellEditDraft {
         if table.resource_id != self.dataset || revision.table_id != self.table {
             return Err("The original table is unavailable. Copy your draft or discard it.".into());
         }
-        if table.provenance.is_some() {
+        if table.provenance.is_some() || table.is_afm_hertz_batch() {
             return Err("This table is now read-only. Copy your draft or discard it.".into());
         }
         if revision.id != self.revision {
