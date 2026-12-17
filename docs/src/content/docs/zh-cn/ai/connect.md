@@ -8,6 +8,16 @@ description: 把 Codex、Claude Code 或 Claude Desktop 连接到 Plotium，让�
 Desktop）里与它对话；Plotium 没有内置聊天窗口。连接只在你自己的电脑上运行，
 使用 Model Context Protocol（MCP）。
 
+## 首次启动
+
+在 **AI Agent Access** 中，默认选中 **Read and Modify**（读取和修改）。
+点击 **Continue** 后选择才会生效。也可以选择 **Read Only**（只读），
+或选择 **Don't Allow** 保持连接关闭并直接进入工作区。
+
+允许访问后，可以在 **Connect AI Clients** 中添加客户端，或点击 **Done** 稍后配置。
+**Back** 会关闭访问并返回权限页。权限适用于所有项目，重启后仍有效。
+连接在本机运行，客户端是否将数据发送给外部服务取决于客户端及其设置。
+
 ## 开始之前
 
 - 安装你要使用的 AI 客户端。

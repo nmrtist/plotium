@@ -135,6 +135,7 @@ struct Shell {
     clipboard_table_paste: ui::clipboard_table::ClipboardTablePaste,
     batch_workflow: ui::batch_workflow::AutomationUi,
     agent_connections: agent_connections::AgentConnections,
+    onboarding: Option<ui::onboarding::Onboarding>,
     shot: Option<shot::ShotDriver>,
     scale: scale::ScaleDriver,
     last_window_title: Option<String>,
@@ -591,7 +592,14 @@ fn main() -> eframe::Result<()> {
             #[cfg(target_os = "macos")]
             open_documents.set_context(&cc.egui_ctx);
             let observed_edit_generation = app.doc.edit_generation;
+            let shot = shot::ShotDriver::from_env();
+            let onboarding = (app.settings.agent_setup_pending
+                && !app.settings.agent.enabled
+                && pending_recovery.is_none()
+                && shot.is_none())
+            .then(ui::onboarding::Onboarding::default);
             Ok(Box::new(Shell {
+                onboarding,
                 app: Arc::new(Mutex::new(app)),
                 detached_preview: Default::default(),
                 recovery,
@@ -607,7 +615,7 @@ fn main() -> eframe::Result<()> {
                 clipboard_table_paste: Default::default(),
                 batch_workflow: Default::default(),
                 agent_connections: Default::default(),
-                shot: shot::ShotDriver::from_env(),
+                shot,
                 // The screenshot harness scripts its own zoom; adaptive scale
                 // must not fight it.
                 scale: scale::ScaleDriver::new(!shot_active),

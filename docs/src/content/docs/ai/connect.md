@@ -9,6 +9,18 @@ desktop app. You talk to it in the client (Codex, Claude Code or Claude
 Desktop); Plotium has no built-in chat window. The connection runs on your own
 computer and uses the Model Context Protocol (MCP).
 
+## First launch
+
+**AI Agent Access** preselects **Read and Modify**. Access starts only after you
+click **Continue**. Choose **Read Only** to prevent edits or **Don't Allow**
+to keep connections off and go straight to the workspace.
+
+After allowing access, add a client in **Connect AI Clients** or click **Done**
+to set one up later. **Back** turns access off and returns to the permission
+choices. Your choice applies to all projects and persists across restarts.
+The connection is local. Whether a client sends data to an external service
+depends on the client and its settings.
+
 ## Before you start
 
 - Install the AI client you want to use.

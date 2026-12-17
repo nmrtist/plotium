@@ -94,7 +94,7 @@ Click the robot in the Ribbon to open this page directly.
 
 | Control | What it does |
 | --- | --- |
-| **Enable MCP** | Allows local AI clients to connect. Off by default; your choice is remembered across restarts |
+| **Enable MCP** | Allows local AI clients to connect. Enabled if you allow access during first launch. Your choice persists across restarts |
 | **Access → Read and modify** | Allows supported edits, with normal Undo and Redo. This is the default permission |
 | **Access → Read only** | Allows inspection and previews; blocks further edits, including prepared changes |
 | Codex / Claude Code → **Add** | Adds Plotium to the installed client's MCP configuration |

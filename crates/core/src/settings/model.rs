@@ -5,6 +5,8 @@ use std::path::PathBuf;
 pub struct Settings {
     #[serde(default)]
     pub agent: AgentSettings,
+    #[serde(default)]
+    pub agent_setup_pending: bool,
     #[serde(default = "current_schema_version")]
     pub schema_version: u32,
     #[serde(default = "current_app_version")]
@@ -403,6 +405,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             agent: AgentSettings::default(),
+            agent_setup_pending: false,
             schema_version: current_schema_version(),
             app_version: current_app_version(),
             general: GeneralSettings::default(),

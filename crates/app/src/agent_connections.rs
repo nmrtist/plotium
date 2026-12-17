@@ -265,7 +265,7 @@ impl AgentConnections {
             )
         });
     }
-    fn save(&mut self, app: &mut PlotiumApp) {
+    pub(crate) fn save(&mut self, app: &mut PlotiumApp) {
         self.save_error = (!app.persist_settings()).then(|| app.session.status.clone());
         if !app.settings.agent.enabled {
             self.stop();
